@@ -15,7 +15,7 @@ use PHPUnit\Framework\SkippedTestSuiteError;
 
 /**
  * The shared conformance suite against RoadRunnerAdapter under a real,
- * spawned `rr serve` process — see {@see RoadRunnerDriver} for what that
+ * spawned `rr serve` process; see {@see RoadRunnerDriver} for what that
  * proves and what it doesn't.
  *
  * The `rr` binary is what gates it: it is fetched with
@@ -31,7 +31,7 @@ final class RoadRunnerConformanceTest extends RuntimeAdapterConformanceTestCase
     {
         if (!RoadRunnerDriver::isBinaryAvailable()) {
             throw new SkippedTestSuiteError(
-                'No real rr binary at ' . RoadRunnerDriver::binaryPath() . ' — run '
+                'No real rr binary at ' . RoadRunnerDriver::binaryPath() . '; run '
                 . '"vendor/bin/rr get-binary --no-config --location ." in this package first.',
             );
         }
@@ -53,8 +53,8 @@ final class RoadRunnerConformanceTest extends RuntimeAdapterConformanceTestCase
     }
 
     /**
-     * `RoadRunnerAdapter::run()`'s own catch (Throwable) block — see its
-     * class docblock — is the one place this adapter deliberately
+     * `RoadRunnerAdapter::run()`'s own catch (Throwable) block (see its
+     * class docblock) is the one place this adapter deliberately
      * departs from `FrankenPhpAdapter`'s convention of letting an
      * exception propagate and end the worker. Never previously proven
      * by a committed test; the manual verification this relied on isn't
@@ -63,7 +63,7 @@ final class RoadRunnerConformanceTest extends RuntimeAdapterConformanceTestCase
      * client must never see.
      *
      * "The same worker" is proven by process identity, not merely by a
-     * second request succeeding — `pool.num_workers` could in principle
+     * second request succeeding: `pool.num_workers` could in principle
      * be greater than 1, or RoadRunner could respawn a worker between
      * requests and this driver's default `.rr.yaml` (see
      * {@see RoadRunnerDriver::start()}) wouldn't itself rule that out.
@@ -143,7 +143,7 @@ final class RoadRunnerConformanceTest extends RuntimeAdapterConformanceTestCase
      * The real-binary proof for {@see \Kinetis\RoadRunnerAdapter\RoadRunnerAdapter::assertRawBodyEnabled()}:
      * a deliberately misconfigured server (`raw_body: false`, RoadRunner's
      * own default) parses a form body itself, in Go, before this adapter
-     * ever sees it — without detection, this adapter's own parser would
+     * ever sees it. Without detection, this adapter's own parser would
      * go on to re-parse RoadRunner's JSON re-serialization of that body
      * as if it were the client's original bytes, silently producing wrong
      * fields. This proves the misconfiguration is caught instead: a
@@ -198,7 +198,7 @@ final class RoadRunnerConformanceTest extends RuntimeAdapterConformanceTestCase
      * The half of the size-limit defense `RoadRunnerAdapter`'s own class
      * docblock discloses it cannot cover: the read itself, and so a body
      * with no declared `Content-Length` at all. RoadRunner's own `http.max_request_size`
-     * (see {@see RoadRunnerDriver::start()}) is the real defense there —
+     * (see {@see RoadRunnerDriver::start()}) is the real defense there;
      * this proves it actually rejects an oversized chunked body rather
      * than merely being documented as if it would. A separate driver
      * instance, configured with a deliberately small limit, so this
@@ -207,13 +207,13 @@ final class RoadRunnerConformanceTest extends RuntimeAdapterConformanceTestCase
      *
      * Both halves of the comparison use the identical chunked encoder
      * ({@see RoadRunnerDriver::dispatchOversizedChunkedBody()}) against
-     * the same running server — only the body size differs. Without the
+     * the same running server; only the body size differs. Without the
      * under-limit case, "the fixture never recorded the request" could
      * just as easily mean a broken chunk encoding, a crashed worker, or
      * any other pre-handler failure unrelated to `max_request_size` at
      * all; the under-limit case proves the encoder and the server are
      * otherwise working, so the over-limit rejection can only be
-     * attributed to the limit itself. The exact `413` is asserted too —
+     * attributed to the limit itself. The exact `413` is asserted too:
      * `reachedFixture === false` alone doesn't distinguish RoadRunner's
      * own documented oversized-body response from some other, unrelated
      * connection failure.
@@ -228,7 +228,7 @@ final class RoadRunnerConformanceTest extends RuntimeAdapterConformanceTestCase
 
             self::assertTrue(
                 $underLimit['reachedFixture'],
-                'a chunked body well under the configured http.max_request_size must reach the worker normally — '
+                'a chunked body well under the configured http.max_request_size must reach the worker normally; '
                 . 'this is the negative control proving the encoder and server are otherwise working',
             );
             self::assertSame(200, $underLimit['status']);

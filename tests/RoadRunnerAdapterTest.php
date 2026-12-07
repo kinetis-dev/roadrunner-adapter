@@ -23,14 +23,14 @@ use Psr\Http\Message\ServerRequestInterface;
 use Spiral\RoadRunner\Http\Request as RoadRunnerRequest;
 
 /**
- * What only `RoadRunnerAdapter::handle()` itself does — capability
+ * What only `RoadRunnerAdapter::handle()` itself does (capability
  * detection, header folding, the forwarded scheme, the streaming
- * refusal — proven directly against a fabricated
+ * refusal), proven directly against a fabricated
  * `ServerRequestInterface`, with no real `rr` binary in the loop.
  * Everything shared with the other adapters (request/response shape,
  * cookies, identity, the malformed-body 400 and over-limit 413
  * contracts) lives in the runtime conformance suite instead, run against
- * this adapter by {@see RoadRunnerConformanceTest} — this class holds
+ * this adapter by {@see RoadRunnerConformanceTest}; this class holds
  * only what a fabricated request can exercise and the shared suite
  * can't.
  *
@@ -60,12 +60,12 @@ final class RoadRunnerAdapterTest extends TestCase
     /**
      * PSR7Worker's own header mapping presents a repeated header as
      * several separate array values, not the single comma-joined value
-     * RFC 9110 makes equivalent — this is the fold that closes that gap,
+     * RFC 9110 makes equivalent. This is the fold that closes that gap,
      * proven directly rather than only through the real-binary
      * conformance suite.
      *
      * Asserted via `getHeader()` (the raw stored value list), not
-     * `getHeaderLine()` — the latter already joins on `,` internally
+     * `getHeaderLine()`: the latter already joins on `,` internally
      * regardless of storage, so a test reading it back can't actually
      * tell "the fold happened" apart from "nothing happened and
      * getHeaderLine() did its own joining anyway." Caught by Infection,
@@ -83,7 +83,7 @@ final class RoadRunnerAdapterTest extends TestCase
     /**
      * The one exception to the comma-join: RFC 6265 §5.4 requires
      * multiple `Cookie` header fields to be combined with `; `, the
-     * same separator already used between cookie pairs — comma-joining
+     * same separator already used between cookie pairs; comma-joining
      * it the way every other repeated header is folded would corrupt
      * cookie parsing downstream.
      */
@@ -110,7 +110,7 @@ final class RoadRunnerAdapterTest extends TestCase
      * The other half of the same distinction {@see test_folds_a_repeated_header_into_one_comma_joined_value()}
      * makes: a single value must reach the handler as exactly one
      * stored value, not "coincidentally still one value because
-     * implode() of a one-element array equals that element" — the
+     * implode() of a one-element array equals that element": the
      * latter is indistinguishable from the former via `getHeaderLine()`
      * alone, which is why this asserts `getHeader()` too.
      */
@@ -125,7 +125,7 @@ final class RoadRunnerAdapterTest extends TestCase
 
     /**
      * `PSR7Worker::mapRequest()` copies RoadRunner's own
-     * `rr_parsed_body` attribute onto the PSR-7 request untouched — this
+     * `rr_parsed_body` attribute onto the PSR-7 request untouched. This
      * simulates the misconfigured case directly (`raw_body: false`, the
      * one thing this class's own fabricated-request suite can prove
      * without a real `rr` binary; the real end-to-end proof, including
@@ -149,15 +149,15 @@ final class RoadRunnerAdapterTest extends TestCase
             self::fail('expected RoadRunnerAdapterException to be thrown');
         } catch (RoadRunnerAdapterException $e) {
             // A literal expected string, not
-            // RoadRunnerAdapterException::rawBodyNotEnabled()->getMessage()
-            // — comparing the thrown message against a second call to the
+            // RoadRunnerAdapterException::rawBodyNotEnabled()->getMessage():
+            // comparing the thrown message against a second call to the
             // exact same (possibly mutated) source would make this
             // assertion pass regardless of what the message actually
             // says, since both sides run the identical code.
             self::assertSame(
                 'RoadRunner already parsed this form body itself before handing the '
                 . 'request to PHP, which means http.raw_body: true is missing from the '
-                . 'RoadRunner configuration. Set it in .rr.yaml — see the "Running under '
+                . 'RoadRunner configuration. Set it in .rr.yaml; see the "Running under '
                 . 'RoadRunner" section of https://kinetis.dev/docs/runtime-adapters.html',
                 $e->getMessage(),
             );
@@ -180,7 +180,7 @@ final class RoadRunnerAdapterTest extends TestCase
     /**
      * The detection this adapter's `raw_body` requirement rests on works
      * by reading a flag the worker library sets. A request that doesn't
-     * carry that flag doesn't mean "raw_body is on" — it means nothing
+     * carry that flag doesn't mean "raw_body is on"; it means nothing
      * here can tell. Refused, rather than assumed good and silently
      * degrading into re-parsing a body RoadRunner already parsed.
      *
@@ -235,7 +235,7 @@ final class RoadRunnerAdapterTest extends TestCase
     public function test_a_forwarded_scheme_from_a_trusted_edge_decides_the_uri_scheme(): void
     {
         // The URI's own authority is the internal listener the edge
-        // forwarded to, and `Host` is the name the client addressed —
+        // forwarded to, and `Host` is the name the client addressed:
         // the ordinary shape behind a load balancer, and the only shape
         // in which "the scheme changed, the authority didn't" is a
         // statement about anything at all.
@@ -252,7 +252,7 @@ final class RoadRunnerAdapterTest extends TestCase
     /**
      * The same header from a peer that is not an edge. A directly
      * reachable listener is the ordinary RoadRunner deployment, and
-     * `X-Forwarded-Proto` is an ordinary header any client can send — so
+     * `X-Forwarded-Proto` is an ordinary header any client can send, so
      * a client that could rewrite the scheme here could decide whether a
      * `Secure` cookie is set and where an OAuth redirect points. It is
      * ignored completely, not partially.
@@ -299,7 +299,7 @@ final class RoadRunnerAdapterTest extends TestCase
     /**
      * A trusted proxy that names something other than one scheme is a
      * misconfigured edge, and there is no rule that picks the right
-     * answer from two — the first entry is the client's hop under one
+     * answer from two: the first entry is the client's hop under one
      * convention and the last under another. Refused with the same fixed
      * `400` a body that cannot be parsed gets, rather than guessed at or
      * silently ignored, which would leave the request running under a
@@ -327,7 +327,7 @@ final class RoadRunnerAdapterTest extends TestCase
     /**
      * The exact status/body pairing {@see \Kinetis\RoadRunnerAdapter\Tests\Conformance\RoadRunnerDriver}
      * recognizes to report an `AdapterRejection` instead of a successful
-     * response — see `RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE`'s
+     * response; see `RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE`'s
      * own docblock for why this is the one place that pairing is defined.
      */
     public function test_a_streaming_response_is_refused_as_a_real_501_after_the_handler_runs(): void
@@ -429,7 +429,7 @@ final class RoadRunnerAdapterTest extends TestCase
 
     /**
      * The response, and every entry the adapter wrote while producing
-     * it. `error_log()` is left exactly as production calls it — the
+     * it. `error_log()` is left exactly as production calls it: the
      * seam is the `error_log` ini setting, pointed at a file of this
      * test's own for the length of the call, so nothing in the adapter
      * knows a test is running.

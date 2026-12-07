@@ -17,13 +17,13 @@ use Kinetis\Testing\Runtime\WireResponse;
 use RuntimeException;
 
 /**
- * Drives RoadRunnerAdapter through a real, spawned `rr serve` process —
+ * Drives RoadRunnerAdapter through a real, spawned `rr serve` process;
  * no in-process shortcut exists the way Bref's LambdaDriver has one
  * (driving BrefLambdaAdapter::handleEvent() directly against an
  * already-decoded event): a RoadRunner request/response only ever exist
  * as the real Goridge wire protocol between `rr` and a real PHP worker
  * process, so this is structurally close to kinetis/framework's own
- * SuperglobalsDriver — real HTTP/1.1 bytes over a real socket — rather
+ * SuperglobalsDriver (real HTTP/1.1 bytes over a real socket) rather
  * than an in-process call.
  *
  * {@see isBinaryAvailable()} is the one thing every test using this
@@ -64,7 +64,7 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
     /**
      * The real `rr` binary this driver needs, fetched via
      * `vendor/bin/rr get-binary --location .` from this package's own
-     * root — see this class's own docblock. Not a fixed name PHPUnit can
+     * root; see this class's own docblock. Not a fixed name PHPUnit can
      * assume exists; {@see isBinaryAvailable()} is what lets the test
      * class turn its absence into a clean skip instead of every test in
      * the suite failing with a confusing "no such file" error.
@@ -81,16 +81,16 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
 
     /**
      * @param ?int $maxRequestSizeMb sets `http.max_request_size` (real
-     *     megabytes, RoadRunner's own unit) — the upstream defense
+     *     megabytes, RoadRunner's own unit), the upstream defense
      *     {@see \Kinetis\RoadRunnerAdapter\RoadRunnerAdapter}'s own class
      *     docblock and docs/runtime-adapters.md document as required for
      *     an undeclared-length (chunked) body, which nothing at the PHP
      *     layer can bound: RoadRunner hands this adapter the whole body
      *     as one already-materialized string. `null` (the default)
-     *     leaves RoadRunner's own 1000 MB default in place — every
+     *     leaves RoadRunner's own 1000 MB default in place; every
      *     existing conformance test relies on that being generous enough
      *     to never trigger.
-     * @param bool $rawBody `http.raw_body` — `true` (the default, and
+     * @param bool $rawBody `http.raw_body`. `true` (the default, and
      *     what every other conformance test needs) matches the
      *     documented-required configuration. `false` deliberately
      *     misconfigures it, for the one test proving
@@ -125,7 +125,7 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
             [
                 ...getenv(),
                 'KINETIS_CONFORMANCE_STATE_DIR' => $this->stateDir,
-                // Loopback only — the peer this driver connects from and
+                // Loopback only: the peer this driver connects from and
                 // nothing else, so the shared forwarded-identity case
                 // runs against a real trusted edge rather than a policy
                 // that trusts everything.
@@ -186,14 +186,14 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
 
     /**
      * A genuinely chunked (`Transfer-Encoding: chunked`, no
-     * `Content-Length` at all) POST — {@see dispatch()}'s own
+     * `Content-Length` at all) POST. {@see dispatch()}'s own
      * `rawHttpRequest()` always declares a length, so this exists
      * specifically to prove RoadRunner's `http.max_request_size` (see
      * {@see start()}) rejects an oversized body that never declared its
      * real size, the one case nothing at the PHP layer can bound.
      * Carries the same `X-Conformance-Id`/`X-Conformance-Response`
      * headers {@see dispatch()} does and reports whether the fixture
-     * ever actually recorded the request — the real signal that
+     * ever actually recorded the request, the real signal that
      * matters here, not the HTTP status alone: a rejection that still
      * reaches the fixture (this adapter's own `LogicException` for a
      * missing conformance ID, say, if that header were ever dropped)
@@ -234,7 +234,7 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
             }
         } catch (RuntimeException) {
             // The connection closing mid-write, or with no bytes back
-            // at all — a real rejection, just one with no status line
+            // at all: a real rejection, just one with no status line
             // to read.
         }
 
@@ -250,13 +250,13 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
 
     /**
      * A refused streaming response travels back over the wire as a real,
-     * ordinary HTTP response — {@see RoadRunnerAdapter::handle()} returns
-     * it, never `Worker::error()` — so the suite's own contract (a
+     * ordinary HTTP response ({@see RoadRunnerAdapter::handle()} returns
+     * it, never `Worker::error()`), so the suite's own contract (a
      * genuine refusal is an {@see AdapterRejection}, not a successful
      * {@see WireResponse}) needs this driver to recognize it after the
      * fact, by the exact status/body pairing
-     * {@see RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE} produces
-     * — nothing else on the wire distinguishes "the adapter deliberately
+     * {@see RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE} produces:
+     * nothing else on the wire distinguishes "the adapter deliberately
      * refused this" from "the handler genuinely returned a 501".
      */
     private static function asRejectionIfStreamingRefused(WireResponse $response): WireResponse|AdapterRejection
@@ -316,7 +316,7 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
     {
         // The worker fixture is started with a loopback-only
         // TRUSTED_PROXIES, which is exactly the peer this driver connects
-        // from — see start().
+        // from; see start().
         return true;
     }
 

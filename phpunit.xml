@@ -12,7 +12,7 @@
     <php>
         <!--
             RoadRunnerAdapter logs a malformed request body through
-            error_log() — STDERR by default — on the way to its 400, the
+            error_log() (STDERR by default) on the way to its 400, the
             same as BrefLambdaAdapter. Infection's InitialTestsRunner stops
             the baseline PHPUnit run on the first byte it sees on STDERR,
             so that expected line would kill every Infection run here.

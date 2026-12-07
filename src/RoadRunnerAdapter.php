@@ -32,10 +32,10 @@ use Throwable;
  * default RoadRunner parses `multipart/form-data`/
  * `application/x-www-form-urlencoded` bodies itself, in Go, before the
  * PHP worker is ever invoked, and a body it can't parse never reaches
- * PHP at all — the client gets a plain, non-JSON error response instead
+ * PHP at all: the client gets a plain, non-JSON error response instead
  * of {@see RuntimeAdapterInterface::MALFORMED_BODY_MESSAGE}'s required
  * shape. `raw_body: true` disables that Go-side parsing entirely, so
- * every body — well-formed or not — reaches the Kernel as the bytes the
+ * every body, well-formed or not, reaches the Kernel as the bytes the
  * client sent, which is what lets one middleware own the body contract
  * for every runtime. A missing `raw_body: true` doesn't fail silently:
  * {@see assertRawBodyEnabled()} detects it from the request itself and
@@ -49,7 +49,7 @@ use Throwable;
  *
  * `Worker::create()`'s default `interceptSideEffects: true` installs a
  * global output-buffer redirect (`StdoutHandler::register()`) sending
- * every stray `echo`/`header()` call to STDERR instead of the client —
+ * every stray `echo`/`header()` call to STDERR instead of the client,
  * required to keep the Goridge binary protocol on STDOUT uncorrupted.
  * This is also why streaming isn't supported here: `StreamedResponse`'s
  * emitter closures (`echo $chunk; flush();`, built for FrankenPHP/FPM)
@@ -58,12 +58,12 @@ use Throwable;
  * anywhere. `HttpWorker::respondStream()`'s real generator-based push
  * primitive is a genuinely different, lower-level API than
  * `PSR7Worker::respond()`, and bridging one onto the other needs its own
- * design pass — not attempted here. A streamed response reaching
+ * design pass, not attempted here. A streamed response reaching
  * {@see handle()} is abandoned before the refusal goes back, so the
  * request scope behind it is released on the request that created it.
  *
  * A repeated header arrives as several separate array values, not one
- * RFC 9110 comma-joined string — `roadrunner/http`'s own behavior,
+ * RFC 9110 comma-joined string: `roadrunner/http`'s own behavior,
  * unlike `SuperglobalsBridge`/`BrefLambdaAdapter`.
  * {@see foldRepeatedHeaders()} closes this, so every framework component
  * downstream sees the same shape regardless of adapter.
@@ -73,8 +73,8 @@ use Throwable;
  * map iteration order by design, so a request's cookies can arrive in a
  * different order than the client sent them in. `RoadRunnerDriver`
  * declares this and the shared conformance suite asserts against that
- * declaration — cookie names and values on every run, the order only
- * where an environment can keep it — so the whole suite runs here
+ * declaration (cookie names and values on every run, the order only
+ * where an environment can keep it), so the whole suite runs here
  * unfiltered.
  *
  * This adapter hands the body on raw; `Kinetis\Http\Form\FormLimits`
@@ -95,7 +95,7 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
 {
     /**
      * The exact body {@see handle()} sends for a
-     * {@see StreamableResponseInterface} result, at status 501 — a real,
+     * {@see StreamableResponseInterface} result, at status 501: a real,
      * ordinary HTTP response `RoadRunnerDriver` (the conformance suite's
      * own driver) recognizes by this exact pairing to report an
      * {@see \Kinetis\Testing\Runtime\AdapterRejection} instead of a
@@ -130,9 +130,9 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
                 // client while the worker process stays alive to serve
                 // the next request. Letting this propagate here would
                 // kill the whole persistent worker over one bad request
-                // — a materially worse failure than any other adapter
+                // (a materially worse failure than any other adapter
                 // risks, since it costs AppScope's warm state until the
-                // supervisor respawns it.
+                // supervisor respawns it).
                 $worker->error($e::class . ': ' . $e->getMessage());
                 self::settleRequest();
 
@@ -183,14 +183,14 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
 
     /**
      * One request, from the raw PSR-7 request `PSR7Worker::waitRequest()`
-     * built to the response to hand to `respond()` — the RoadRunner
+     * built to the response to hand to `respond()`: the RoadRunner
      * counterpart of `SuperglobalsBridge::handle()`, and like it the one
      * place a failure that happens before the Kernel exists is turned
      * into the framework's own response rather than an uncaught
      * exception.
      *
      * Public so it's testable directly against a fabricated
-     * `ServerRequestInterface`, without a real `rr` binary in the loop —
+     * `ServerRequestInterface`, without a real `rr` binary in the loop,
      * the same reasoning `BrefLambdaAdapter::handleEvent()` is public for.
      *
      * @param callable(ServerRequestInterface): ResponseInterface $handler
@@ -224,7 +224,7 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
             // request reaches the Kernel.
             $response->abandon();
 
-            // A real, ordinary HTTP response — not Worker::error() —
+            // A real, ordinary HTTP response, not Worker::error(),
             // so a client (and the runtime conformance suite's own
             // driver) sees a clean, recognizable refusal rather than an
             // opaque worker-level failure. See this class's own
@@ -238,7 +238,7 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
     /**
      * `PSR7Worker::mapRequest()` maps a repeated header to several
      * separate array values, not the single comma-joined value RFC 9110
-     * §5.3 makes equivalent — confirmed directly against its real
+     * §5.3 makes equivalent, confirmed directly against its real
      * source, and a real, observable difference from
      * `SuperglobalsBridge`/`BrefLambdaAdapter`, both of which already
      * hand the framework one joined string. Folded here, once, up front,
@@ -247,12 +247,12 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
      *
      * `Cookie` is the one header this must not comma-join: RFC 6265
      * §5.4 requires multiple `Cookie` header fields to be combined with
-     * `; ` — the same separator already used *between* cookie pairs
-     * inside a single `Cookie` header — not the `, ` every other
+     * `; ` (the same separator already used *between* cookie pairs
+     * inside a single `Cookie` header), not the `, ` every other
      * repeated header gets. A well-behaved client sends at most one
      * `Cookie` header, but HTTP/2 explicitly permits (and RFC 7540
      * §8.1.2.5 recommends, for better compression) splitting it into
-     * several — a real case, not a hypothetical one. Comma-joining it
+     * several: a real case, not a hypothetical one. Comma-joining it
      * the same way as every other header would corrupt cookie parsing.
      */
     private static function foldRepeatedHeaders(ServerRequestInterface $request): ServerRequestInterface
@@ -272,8 +272,8 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
 
     /**
      * `PSR7Worker` builds the URI from what RoadRunner's own listener
-     * saw, which is plaintext whenever TLS is terminated in front of it
-     * — the ordinary deployment. `X-Forwarded-Proto` is how the thing
+     * saw, which is plaintext whenever TLS is terminated in front of it,
+     * the ordinary deployment. `X-Forwarded-Proto` is how the thing
      * terminating it says so, and core's superglobals bridge already
      * honors it through PSR-7's own server-request creation, so an
      * application generating an absolute URL has to get the same answer
@@ -300,9 +300,9 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
      * `HttpWorker::arrayToRequest()`/`requestFromProto()` both stamp
      * *every* request with a
      * `Spiral\RoadRunner\Http\Request::PARSED_BODY_ATTRIBUTE_NAME`
-     * attribute carrying the Go side's own `parsed` flag — true only for
+     * attribute carrying the Go side's own `parsed` flag (true only for
      * a form-content-type request the Go side decided to parse itself,
-     * which only happens when `raw_body` isn't enabled — and
+     * which only happens when `raw_body` isn't enabled), and
      * `PSR7Worker::mapRequest()` copies every such attribute onto the
      * PSR-7 request untouched, so it's still readable here.
      *
@@ -314,8 +314,8 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
      * it would silently produce wrong fields for a url-encoded body
      * (`parse_str()` against JSON text) or a `400` for a multipart one
      * (no real boundary in a JSON string) that never names the real,
-     * fixable cause. Anything that is not `false` — the attribute
-     * absent, or carrying something other than a boolean — means the
+     * fixable cause. Anything that is not `false` (the attribute
+     * absent, or carrying something other than a boolean) means the
      * signal this detection depends on is not there, so the
      * configuration cannot be verified at all; that is refused rather
      * than assumed good, because assuming it good is exactly how the
@@ -323,7 +323,7 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
      *
      * Thrown rather than returned as a response: this is a deployment
      * problem, not a per-request client error, so it belongs in
-     * {@see run()}'s own `Worker::error()` path — opaque to the client,
+     * {@see run()}'s own `Worker::error()` path: opaque to the client,
      * loud in the worker's own logs, and (per that method's own
      * docblock) never crashing the worker over it.
      */

@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-// The RoadRunner worker RoadRunnerDriver spawns `rr serve` against —
+// The RoadRunner worker RoadRunnerDriver spawns `rr serve` against:
 // the RoadRunner counterpart of kinetis/framework's own
 // tests/Runtime/Conformance/Fixtures/index.php, reusing the identical
 // protocol (an X-Conformance-Id/X-Conformance-Response header pair, an
 // observed-request JSON file under KINETIS_CONFORMANCE_STATE_DIR) and
-// even the identical handler body — RuntimeDetector::detect() already
+// even the identical handler body. RuntimeDetector::detect() already
 // picks RoadRunnerAdapter here the same way it picks FrankenPhpAdapter/
 // FpmAdapter under those environments, so nothing RoadRunner-specific
 // needed writing at all.
@@ -30,8 +30,8 @@ use Revolt\EventLoop;
 $config = Config::fromEnvironment();
 
 // The same wiring kinetis/framework's own fixture uses: the adapter
-// delivers a raw request, and RequestBodyMiddleware — which a real
-// application reaches through the Kernel's global pipeline — is what
+// delivers a raw request, and RequestBodyMiddleware, which a real
+// application reaches through the Kernel's global pipeline, is what
 // bounds and parses its body.
 $pipeline = new MiddlewarePipeline(
     [new RequestBodyMiddleware(FormLimits::fromConfig($config))],
@@ -42,7 +42,7 @@ $pipeline = new MiddlewarePipeline(
 
         // Deliberately thrown before anything else runs, so this exercises
         // exactly what RoadRunnerAdapter::run()'s own catch (Throwable)
-        // block does — never anything this fixture's own dispatch logic
+        // block does, never anything this fixture's own dispatch logic
         // wraps. The message names something a real client must never see
         // (RoadRunnerConformanceTest asserts on this directly): proving
         // that stays server-side is the actual point of the test this
@@ -91,7 +91,7 @@ $pipeline = new MiddlewarePipeline(
         );
 
         // The one header this fixture adds itself, on top of whatever the
-        // test's own ResponseSpec asked for — carries this worker's real
+        // test's own ResponseSpec asked for. It carries this worker's real
         // process id so a test can prove two dispatches were served by the
         // exact same persistent worker (RoadRunnerConformanceTest's
         // worker-survival test), not merely that both happened to succeed.

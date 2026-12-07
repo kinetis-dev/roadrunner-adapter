@@ -1,6 +1,6 @@
 {
     "name": "kinetis/roadrunner-adapter",
-    "description": "RoadRunner runtime adapter for Kinetis — speaks the PSR7Worker/Goridge protocol and converts to/from PSR-7.",
+    "description": "RoadRunner runtime adapter for Kinetis: speaks the PSR7Worker/Goridge protocol and converts to/from PSR-7.",
     "type": "library",
     "license": "MIT",
     "authors": [
@@ -19,8 +19,8 @@
     },
     "require-dev": {
         "infection/infection": "^0.35.15",
-        "phpstan/phpstan": "^2.2.8",
-        "phpunit/phpunit": "^13.3.3",
+        "phpstan/phpstan": "^2.4.0",
+        "phpunit/phpunit": "^13.5.1",
         "roadrunner/cli": "^3.0",
         "vimeo/psalm": "^7.29.0"
     },
