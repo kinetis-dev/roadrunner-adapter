@@ -12,6 +12,7 @@ use Kinetis\Http\StreamedResponse;
 use Kinetis\Http\TrustedProxies;
 use Kinetis\RoadRunnerAdapter\Exception\RoadRunnerAdapterException;
 use Kinetis\RoadRunnerAdapter\RoadRunnerAdapter;
+use Kinetis\Runtime\ClientConnectionInterface;
 use Kinetis\Runtime\RuntimeAdapterInterface;
 use Kinetis\Runtime\UnobservableClientConnection;
 use Nyholm\Psr7\Response;
@@ -44,17 +45,27 @@ final class RoadRunnerAdapterTest extends TestCase
     /** The one peer these cases treat as an edge; anything else is a client. */
     private const string EDGE_ADDRESS = '10.0.0.1';
 
-    public function test_is_persistent(): void
+    public function test_collects_cycles_after_each_request(): void
     {
-        self::assertTrue((new RoadRunnerAdapter(self::proxies()))->isPersistent());
+        self::assertTrue((new RoadRunnerAdapter(self::proxies()))->collectsCyclesAfterRequest());
     }
 
-    public function test_never_reports_the_client_gone(): void
+    public function test_passes_a_connection_that_never_reports_the_client_gone(): void
     {
-        $connection = (new RoadRunnerAdapter(self::proxies()))->clientConnection();
+        $received = null;
 
-        self::assertInstanceOf(UnobservableClientConnection::class, $connection);
-        self::assertFalse($connection->isGone());
+        RoadRunnerAdapter::handle(
+            self::request('GET', '/'),
+            static function (ServerRequestInterface $request, ClientConnectionInterface $connection) use (&$received): Response {
+                $received = $connection;
+
+                return new Response(204);
+            },
+            self::proxies(),
+        );
+
+        self::assertInstanceOf(UnobservableClientConnection::class, $received);
+        self::assertFalse($received->isGone());
     }
 
     /**
@@ -327,7 +338,7 @@ final class RoadRunnerAdapterTest extends TestCase
     /**
      * The exact status/body pairing {@see \Kinetis\RoadRunnerAdapter\Tests\Conformance\RoadRunnerDriver}
      * recognizes to report an `AdapterRejection` instead of a successful
-     * response; see `RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE`'s
+     * response; see `RuntimeAdapterInterface::STREAMING_NOT_SUPPORTED_MESSAGE`'s
      * own docblock for why this is the one place that pairing is defined.
      */
     public function test_a_streaming_response_is_refused_as_a_real_501_after_the_handler_runs(): void
@@ -348,11 +359,11 @@ final class RoadRunnerAdapterTest extends TestCase
         self::assertTrue($handlerRan, 'the refusal must happen after the handler runs, not before');
         self::assertSame(501, $response->getStatusCode());
         self::assertSame(
-            ['error' => RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE],
+            ['error' => RuntimeAdapterInterface::STREAMING_NOT_SUPPORTED_MESSAGE],
             json_decode((string) $response->getBody(), true),
         );
         self::assertEquals(
-            ErrorResponse::create(501, RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE)->getBody()->__toString(),
+            ErrorResponse::create(501, RuntimeAdapterInterface::STREAMING_NOT_SUPPORTED_MESSAGE)->getBody()->__toString(),
             (string) $response->getBody(),
         );
     }
@@ -361,7 +372,7 @@ final class RoadRunnerAdapterTest extends TestCase
      * This worker never writes the body, so the response is abandoned
      * before the refusal goes back: that releases the request scope the
      * Kernel is holding open for the emitter, on the request that
-     * created it, rather than leaving it live until the next one arrives.
+     * created it.
      */
     public function test_a_streaming_response_is_abandoned_before_the_501_is_returned(): void
     {

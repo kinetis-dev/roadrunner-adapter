@@ -6,6 +6,7 @@ namespace Kinetis\RoadRunnerAdapter\Tests\Conformance;
 
 use Kinetis\RoadRunnerAdapter\Exception\RoadRunnerAdapterException;
 use Kinetis\RoadRunnerAdapter\RoadRunnerAdapter;
+use Kinetis\Runtime\RuntimeAdapterInterface;
 use Kinetis\Testing\FreePort;
 use Kinetis\Testing\Runtime\AdapterRejection;
 use Kinetis\Testing\Runtime\ObservedRequest;
@@ -255,7 +256,7 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
      * genuine refusal is an {@see AdapterRejection}, not a successful
      * {@see WireResponse}) needs this driver to recognize it after the
      * fact, by the exact status/body pairing
-     * {@see RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE} produces:
+     * {@see RuntimeAdapterInterface::STREAMING_NOT_SUPPORTED_MESSAGE} produces:
      * nothing else on the wire distinguishes "the adapter deliberately
      * refused this" from "the handler genuinely returned a 501".
      */
@@ -265,7 +266,7 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
             return $response;
         }
 
-        $expectedBody = json_encode(['error' => RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE], JSON_THROW_ON_ERROR);
+        $expectedBody = json_encode(['error' => RuntimeAdapterInterface::STREAMING_NOT_SUPPORTED_MESSAGE], JSON_THROW_ON_ERROR);
 
         if ($response->body !== $expectedBody) {
             return $response;
@@ -273,7 +274,7 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
 
         return new AdapterRejection(
             RoadRunnerAdapterException::class,
-            RoadRunnerAdapter::STREAMING_NOT_SUPPORTED_MESSAGE,
+            RuntimeAdapterInterface::STREAMING_NOT_SUPPORTED_MESSAGE,
         );
     }
 
@@ -286,11 +287,9 @@ final class RoadRunnerDriver implements RuntimeAdapterDriver
     #[\Override]
     public function supportsStreaming(): bool
     {
-        // See RoadRunnerAdapter's own class docblock: Worker::create()'s
-        // StdoutHandler redirect makes StreamedResponse's echo/flush
-        // emitter closures silently unreachable, and bridging
-        // HttpWorker::respondStream()'s generator-based push primitive
-        // onto them is a real, separate design pass, not attempted here.
+        // See RoadRunnerAdapter's own class docblock: the adapter answers
+        // with one PSR7Worker::respond() payload and has no ResponseWriter
+        // for an emitter.
         return false;
     }
 

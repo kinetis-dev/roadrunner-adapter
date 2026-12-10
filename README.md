@@ -23,8 +23,8 @@ API-first applications, developed in the
 [kinetis-dev/kinetis](https://github.com/kinetis-dev/kinetis) monorepo.
 
 Speaks RoadRunner's own Goridge/`PSR7Worker` protocol: a persistent
-worker loop, structurally the closest of Kinetis's four runtime adapters
-to `FrankenPhpAdapter`'s, but built on RoadRunner's own PHP worker
+worker loop, structurally the closest of Kinetis's runtime adapters to
+`FrankenPhpAdapter`'s, but built on RoadRunner's own PHP worker
 library rather than a raw request-handling function. Converts to and
 from PSR-7 and hands the request body on as raw bytes, which core's own
 `RequestBodyMiddleware` then stages, bounds and parses.

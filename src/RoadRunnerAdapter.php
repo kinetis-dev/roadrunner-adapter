@@ -51,16 +51,15 @@ use Throwable;
  * global output-buffer redirect (`StdoutHandler::register()`) sending
  * every stray `echo`/`header()` call to STDERR instead of the client,
  * required to keep the Goridge binary protocol on STDOUT uncorrupted.
- * This is also why streaming isn't supported here: `StreamedResponse`'s
- * emitter closures (`echo $chunk; flush();`, built for FrankenPHP/FPM)
- * would have their output silently redirected to RoadRunner's own log
- * stream rather than reaching the client, with nothing erroring
- * anywhere. `HttpWorker::respondStream()`'s real generator-based push
- * primitive is a genuinely different, lower-level API than
- * `PSR7Worker::respond()`, and bridging one onto the other needs its own
- * design pass, not attempted here. A streamed response reaching
- * {@see handle()} is abandoned before the refusal goes back, so the
- * request scope behind it is released on the request that created it.
+ *
+ * Streaming isn't supported here: this adapter answers each request with
+ * one `PSR7Worker::respond()` payload, and has no `ResponseWriter` for a
+ * streamed response's emitter. `HttpWorker::respondStream()`'s
+ * generator-based push primitive is a different, lower-level API, and
+ * writing an emitter through it needs its own design pass. A streamed
+ * response reaching {@see handle()} is abandoned before the `501` goes
+ * back, so the request scope behind it is released on the request that
+ * created it.
  *
  * A repeated header arrives as several separate array values, not one
  * RFC 9110 comma-joined string: `roadrunner/http`'s own behavior,
@@ -93,24 +92,12 @@ use Throwable;
  */
 final class RoadRunnerAdapter implements RuntimeAdapterInterface
 {
-    /**
-     * The exact body {@see handle()} sends for a
-     * {@see StreamableResponseInterface} result, at status 501: a real,
-     * ordinary HTTP response `RoadRunnerDriver` (the conformance suite's
-     * own driver) recognizes by this exact pairing to report an
-     * {@see \Kinetis\Testing\Runtime\AdapterRejection} instead of a
-     * successful {@see \Kinetis\Testing\Runtime\WireResponse}, since
-     * nothing else distinguishes "the adapter deliberately refused this"
-     * from "the handler genuinely returned a 501" on the wire.
-     */
-    public const string STREAMING_NOT_SUPPORTED_MESSAGE = 'RoadRunnerAdapter cannot emit a streaming response.';
-
     public function __construct(
         private readonly TrustedProxies $trustedProxies,
     ) {}
 
     /**
-     * @param callable(ServerRequestInterface): ResponseInterface $handler
+     * @param callable(ServerRequestInterface, ClientConnectionInterface): ResponseInterface $handler
      */
     #[\Override]
     public function run(callable $handler): void
@@ -166,19 +153,9 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
     }
 
     #[\Override]
-    public function isPersistent(): bool
+    public function collectsCyclesAfterRequest(): bool
     {
         return true;
-    }
-
-    /**
-     * Never reports the client gone: this adapter emits no stream, so a
-     * request has no write that could observe a departure.
-     */
-    #[\Override]
-    public function clientConnection(): ClientConnectionInterface
-    {
-        return new UnobservableClientConnection();
     }
 
     /**
@@ -193,7 +170,11 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
      * `ServerRequestInterface`, without a real `rr` binary in the loop,
      * the same reasoning `BrefLambdaAdapter::handleEvent()` is public for.
      *
-     * @param callable(ServerRequestInterface): ResponseInterface $handler
+     * The client connection it passes never reports the client gone:
+     * this adapter emits no stream, so a request has no write that could
+     * observe a departure.
+     *
+     * @param callable(ServerRequestInterface, ClientConnectionInterface): ResponseInterface $handler
      */
     public static function handle(
         ServerRequestInterface $request,
@@ -215,13 +196,13 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
             return ErrorResponse::create(400, RuntimeAdapterInterface::MALFORMED_BODY_MESSAGE);
         }
 
-        $response = $handler($request);
+        $response = $handler($request, new UnobservableClientConnection());
 
         if ($response instanceof StreamableResponseInterface) {
             // Abandoned, not dropped: this worker never writes the body,
             // so the request scope the emitter would have resolved from
-            // is released here rather than staying live until the next
-            // request reaches the Kernel.
+            // is released here, without the warning an unsettled stream
+            // gets when its last reference goes.
             $response->abandon();
 
             // A real, ordinary HTTP response, not Worker::error(),
@@ -229,7 +210,7 @@ final class RoadRunnerAdapter implements RuntimeAdapterInterface
             // driver) sees a clean, recognizable refusal rather than an
             // opaque worker-level failure. See this class's own
             // docblock for why streaming isn't supported here.
-            return ErrorResponse::create(501, self::STREAMING_NOT_SUPPORTED_MESSAGE);
+            return ErrorResponse::create(501, RuntimeAdapterInterface::STREAMING_NOT_SUPPORTED_MESSAGE);
         }
 
         return $response;
