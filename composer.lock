@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "bcb5c3a33fb25b4e26cd393efe6c9be7",
+    "content-hash": "b6d26676e355d93d7a0c6946d5a71d09",
     "packages": [
         {
             "name": "google/protobuf",
@@ -1094,16 +1094,16 @@
         },
         {
             "name": "roadrunner/http",
-            "version": "v4.2.1",
+            "version": "v4.2.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/roadrunner-php/http.git",
-                "reference": "8aef71907057d076f132484b32fe6178c370a73d"
+                "reference": "3f2725bf3dd9d0255e6a5da84bc0f73b695796d7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/roadrunner-php/http/zipball/8aef71907057d076f132484b32fe6178c370a73d",
-                "reference": "8aef71907057d076f132484b32fe6178c370a73d",
+                "url": "https://api.github.com/repos/roadrunner-php/http/zipball/3f2725bf3dd9d0255e6a5da84bc0f73b695796d7",
+                "reference": "3f2725bf3dd9d0255e6a5da84bc0f73b695796d7",
                 "shasum": ""
             },
             "require": {
@@ -1195,21 +1195,21 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-10-19T08:38:20+00:00",
-            "published-time": "2026-10-19T08:38:35+00:00"
+            "time": "2026-12-14T14:57:31+00:00",
+            "published-time": "2026-12-14T14:57:47+00:00"
         },
         {
             "name": "roadrunner/roadrunner",
-            "version": "v3.4.0",
+            "version": "v3.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/roadrunner-server/roadrunner.git",
-                "reference": "370620ed026c7a2a61683abd383e4a0ab499ee50"
+                "reference": "97d9ef2d66ad6367116fabdfd9789d781c7f5fa7"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/roadrunner-server/roadrunner/zipball/370620ed026c7a2a61683abd383e4a0ab499ee50",
-                "reference": "370620ed026c7a2a61683abd383e4a0ab499ee50",
+                "url": "https://api.github.com/repos/roadrunner-server/roadrunner/zipball/97d9ef2d66ad6367116fabdfd9789d781c7f5fa7",
+                "reference": "97d9ef2d66ad6367116fabdfd9789d781c7f5fa7",
                 "shasum": ""
             },
             "type": "metapackage",
@@ -1237,7 +1237,7 @@
                 "chat": "https://discord.gg/V6EK4he",
                 "docs": "https://docs.roadrunner.dev/",
                 "issues": "https://github.com/roadrunner-server/roadrunner/issues",
-                "source": "https://github.com/roadrunner-server/roadrunner/tree/v3.4.0"
+                "source": "https://github.com/roadrunner-server/roadrunner/tree/v3.5.0"
             },
             "funding": [
                 {
@@ -1245,8 +1245,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-11T11:00:19+00:00",
-            "published-time": "2026-12-11T11:00:40+00:00"
+            "time": "2026-12-15T16:40:28+00:00",
+            "published-time": "2026-12-15T16:40:51+00:00"
         },
         {
             "name": "roadrunner/worker",
